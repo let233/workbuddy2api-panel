@@ -13,7 +13,7 @@ COPY web/ ./
 RUN npm run build
 
 # ---------- 后端构建 ----------
-FROM golang:1.27.0-alpine AS build
+FROM golang:1.27.4-alpine AS build
 # Go module 代理：默认官方源（境外/CI 不多绕一跳）；境内或镜像环境用
 # --build-arg 覆盖，容器内直连 proxy.golang.org 在境内会长时间卡住：
 #   docker compose build --build-arg GOPROXY=https://goproxy.cn,direct
@@ -32,7 +32,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.appVersion=${APP_VE
  && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/login ./cmd/login \
  && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/credit ./cmd/credit
 
-FROM alpine:3.24
+FROM alpine:3.25
 # python3：login.sh 的 JSON 解析 / 签到 / 落盘；bash：shell 脚本体。
 # /app 放宽到 0777：面板「关于 → 立即更新」要在容器里原地替换 /app/wb2api，
 # 换文件只需要目录写权限，而 compose 允许 PUID/PGID 覆盖成宿主机 uid（镜像默认
